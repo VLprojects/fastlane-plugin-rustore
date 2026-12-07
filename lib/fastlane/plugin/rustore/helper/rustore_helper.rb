@@ -12,7 +12,8 @@ module Fastlane
         require 'faraday_middleware'
 
         options = {
-          url: "https://public-api.rustore.ru"
+          url: "https://public-api.rustore.ru",
+          request: { timeout: 900, open_timeout: 60, write_timeout: 900 }
         }
 
         logger = Logger.new($stderr)
@@ -23,7 +24,7 @@ module Fastlane
           builder.request(:json)
           builder.request(:url_encoded)
           builder.response(:json, content_type: /\bjson$/)
-          builder.response(:logger, logger)
+          builder.response(:logger, logger) if ENV['DEBUG']
           builder.use(FaradayMiddleware::FollowRedirects)
           builder.adapter(:net_http)
         end
